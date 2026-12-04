@@ -38,6 +38,18 @@ class SAES_CBC:
         '''
         ciphertext = b''
         #TODO: Your code should go here
+        listofbytes = list(plaintext)
+        arrayofblocks = []
+        fullblocknumber = len(plaintext) // self.blocksize
+        blockremainder = len(plaintext) % self.blocksize
+        x = 0
+        block: bytes
+        for i in range(fullblocknumber):
+            arrayofblocks.append(bytes(listofbytes[x:x+self.blocksize]))
+            x = x + self.blocksize
+        if(blockremainder > 0):
+            arrayofblocks.append(bytes(listofbytes[x:]))
+
         return ciphertext
 
     def decrypt(self, ciphertext: bytes) -> bytes:
@@ -51,6 +63,18 @@ class SAES_CBC:
         '''
         plaintext = b''
         #TODO: Your code should go here
+        listofbytes = list(ciphertext)
+        arrayofblocks = []
+        fullblocknumber = len(ciphertext) // self.blocksize
+        blockremainder = len(ciphertext) % self.blocksize
+        x = 0
+        block: bytes
+        for i in range(fullblocknumber):
+            arrayofblocks.append(bytes(listofbytes[x:x+self.blocksize]))
+            x = x + self.blocksize
+        if(blockremainder > 0):
+            arrayofblocks.append(bytes(listofbytes[x:]))
+
         return plaintext
 
 if __name__ == '__main__':
