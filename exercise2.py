@@ -43,12 +43,23 @@ class SAES_CBC:
         fullblocknumber = len(plaintext) // self.blocksize
         blockremainder = len(plaintext) % self.blocksize
         x = 0
-        block: bytes
         for i in range(fullblocknumber):
             arrayofblocks.append(bytes(listofbytes[x:x+self.blocksize]))
             x = x + self.blocksize
         if(blockremainder > 0):
             arrayofblocks.append(bytes(listofbytes[x:]))
+
+        if fullblocknumber == 0 and blockremainder > 0:
+            arrayofblocks[0] = arrayofblocks[0]^self.iv[:len(arrayofblocks[0])]
+            ciphertext = self.block_cipher.encrypt(arrayofblocks[0])
+        elif fullblocknumber > 0:
+            arrayofblocks[0] = arrayofblocks[0]^self.iv
+            arrayofblocks[0] = self.block_cipher.encrypt(arrayofblocks[0])
+            for i in range(1, fullblocknumber):
+                arrayofblocks[i] = arrayofblocks[i]^arrayofblocks[i-1]
+                arrayofblocks[i] = self.block_cipher.encrypt(arrayofblocks[i])
+
+        ciphertext = ''.join(arrayofblocks)
 
         return ciphertext
 
@@ -74,6 +85,7 @@ class SAES_CBC:
             x = x + self.blocksize
         if(blockremainder > 0):
             arrayofblocks.append(bytes(listofbytes[x:]))
+
 
         return plaintext
 
